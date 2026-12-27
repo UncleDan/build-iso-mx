@@ -1,0 +1,11 @@
+[Palette]
+window_color=#eff0f1
+window_text_color=#000000
+base_color=#fcfcfc
+text_color=#000000
+highlight_color=#0f56d9
+highlighted_text_color=#fcfcfc
+link_color=#2980b9
+link_visited_color=#7f8c8d
+tooltip_base_color=#31363b
+tooltip_text_color=#eff0f1

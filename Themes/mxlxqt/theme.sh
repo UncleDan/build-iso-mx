@@ -23,90 +23,88 @@ copy_file zramswap.service      /etc/systemd/system/
 
 # LXQt defaults for the live user and for every new account.
 copy_dir  skel-config/          /etc/skel/.config/          --create
+copy_dir  sddm/                 /usr/share/sddm/themes/     --create
+copy_dir  palettes/             /usr/share/lxqt/palettes/   --create
 copy_file conky.desktop         /etc/skel/.config/autostart/ --create
+copy_file gtkrc-2.0             /etc/skel/
+copy_file lxqt-mimeapps.list    /etc/xdg/                   --create
 copy_file lxqt-labwc.desktop    /usr/share/wayland-sessions/ --create
 copy_file run-if-x11            /usr/local/bin/ --create
-chmod 0755 "${PREFIX%/}/usr/local/bin/run-if-x11"
-chmod 0755 "${PREFIX%/}/etc/skel/.config/labwc/autostart"
 
-#---------------------------------------------------------------------------
-# Resolve the themes that actually exist in this build instead of guessing.
-#---------------------------------------------------------------------------
 ROOT="${PREFIX%/}"
 SKEL="$ROOT/etc/skel/.config"
 
-# Widget style: KDE Breeze if this build ships it, Fusion otherwise.
-if ls "$ROOT"/usr/lib/*/qt6/plugins/styles/breeze*.so >/dev/null 2>&1; then
-    style=Breeze
+chmod 0755 "$ROOT/usr/local/bin/run-if-x11" "$SKEL/labwc/autostart"
+mv -f "$ROOT/etc/skel/gtkrc-2.0" "$ROOT/etc/skel/.gtkrc-2.0"
+
+#---------------------------------------------------------------------------
+# The panel: LXQt's own KDE-Plasma theme in the dark colours that MX KDE
+# gives to its panel (mx-comfort-breeze-dark), with the blue of MX.
+#---------------------------------------------------------------------------
+themes="$ROOT/usr/share/lxqt/themes"
+if [ -d "$themes/KDE-Plasma" ]; then
+    rm -rf "$themes/MX-Comfort"
+    cp -r "$themes/KDE-Plasma" "$themes/MX-Comfort"
+    sed -i -E \
+        -e 's/rgba?\((240, 240, 240)/rgba(49, 54, 59/g' \
+        -e 's/rgba\(49, 54, 59\)/rgb(49, 54, 59)/g' \
+        -e 's/rgba\(54, 54, 54/rgba(239, 240, 241/g' \
+        -e 's/rgba\(155, 155, 155/rgba(90, 97, 103/g' \
+        -e 's/rgba\(190, 190, 190/rgba(71, 80, 87/g' \
+        -e 's/rgba\(210, 210, 210/rgba(60, 66, 72/g' \
+        -e 's/rgba\(30, 145, 255/rgba(18, 102, 249/g' \
+        -e 's/#1e91ff|#2878c8|#74a5f0/#1266f9/g' \
+        -e 's/#313639|#000000|color: black/@&/g' \
+        -e 's/@color: black/color: #eff0f1/g' \
+        -e 's/@#[0-9a-f]{6}/#eff0f1/g' \
+        -e 's/#f0f0f0/#31363b/g; s/#eaeaea/#2a2e32/g' \
+        -e 's/#9b9b9b/#5a6167/g; s/#DEDEDE/#4d565d/g' \
+        -e 's/background: white/background: #232629/' \
+        "$themes/MX-Comfort"/*.qss
+    # The dark arrows and ticks would vanish on the dark panel.
+    find "$themes/MX-Comfort" -type f -name '*.svg' -exec \
+        sed -i -E 's/#(313639|4d4d4d|000000|000)\b/#eff0f1/g' {} +
+    # Task buttons: the active window is filled with blue, as in MX KDE.
+    cat >> "$themes/MX-Comfort/lxqt-panel.qss" <<'QSS'
+
+#TaskBar QToolButton {
+    margin: 0px 1px;
+    border-top: 2px solid transparent;
+    color: rgba(239, 240, 241, 85%);
+}
+
+#TaskBar QToolButton:on {
+    border-top: 2px solid #1266f9;
+    background: rgba(18, 102, 249, 45%);
+    color: #ffffff;
+}
+
+#MainMenu, #FancyMenu {
+    qproperty-icon: url(/usr/share/icons/mxfcelogo-rounded.png);
+}
+QSS
+    echo "theme.sh: LXQt theme MX-Comfort made from KDE-Plasma"
 else
-    style=Fusion
+    echo "theme.sh: WARNING - no KDE-Plasma theme of LXQt, the panel will be plain"
 fi
-sed -i "s/^style=.*/style=$style/"        "$SKEL/lxqt/lxqt.conf"
-sed -i "s/^widgetStyle=.*/widgetStyle=$style/" "$SKEL/kdeglobals"
-echo "theme.sh: Qt widget style set to $style"
 
-# Icon theme: KDE first, MX Papirus as fallback. Written to both the LXQt
-# config and kdeglobals so KF6 applications agree with the panel.
-for i in Papirus-mxbluedark Papirus-Dark Papirus-mxblue Papirus breeze-dark; do
-    if [ -d "$ROOT/usr/share/icons/$i" ]; then
-        sed -i "s/^icon_theme=.*/icon_theme=$i/" "$SKEL/lxqt/lxqt.conf"
-        sed -i "s/^Theme=.*/Theme=$i/"           "$SKEL/kdeglobals"
-        echo "theme.sh: icon theme set to $i"
-        break
-    fi
-done
-
-# Colour scheme: a KDE .colors file IS a kdeglobals fragment, so merge it in.
-# Without this, ColorScheme= alone would leave Breeze in its light variant.
-for cs in BreezeDark Breeze; do
-    f="$ROOT/usr/share/color-schemes/$cs.colors"
-    [ -f "$f" ] || continue
-    tmp=$(mktemp)
-    grep -v '^\[General\]' "$f" > "$tmp"
-    cat "$SKEL/kdeglobals" >> "$tmp"
-    sed -i "s/^ColorScheme=.*/ColorScheme=$cs/" "$tmp"
-    mv "$tmp" "$SKEL/kdeglobals"
-    echo "theme.sh: colour scheme merged from $cs.colors"
-    break
-done
-
-# Window decorations for Openbox (X11) and labwc (Wayland). Both read
-# Openbox-style themes from /usr/share/themes.
-ob=""
-for t in Breeze Arc-Dark Adapta-Nokto Clearlooks Onyx; do
-    [ -d "$ROOT/usr/share/themes/$t/openbox-3" ] && ob="$t" && break
-done
-if [ -n "$ob" ]; then
-    sed -i "s|<name>THEME</name>|<name>$ob</name>|" \
-        "$SKEL/openbox/lxqt-rc.xml" "$SKEL/labwc/rc.xml"
-    echo "theme.sh: window decoration theme set to $ob"
+#---------------------------------------------------------------------------
+# Window borders: Breeze-ob comes with openbox and has the title colours of
+# MX KDE. labwc reads the same theme (see labwc/rc.xml).
+#---------------------------------------------------------------------------
+rc="$ROOT/etc/xdg/openbox/rc.xml"
+if [ -f "$rc" ] && [ -d "$ROOT/usr/share/themes/Breeze-ob/openbox-3" ]; then
+    mkdir -p "$SKEL/openbox"
+    sed -e 's|<name>Clearlooks</name>|<name>Breeze-ob</name>|' \
+        -e 's|<name>sans</name>|<name>Noto Sans</name>|' \
+        -e 's|<size>[89]</size>|<size>10</size>|' \
+        -e 's|<number>4</number>|<number>2</number>|' \
+        -e 's|<name>Konqueror</name>|<name>PCManFM-Qt</name>|' \
+        -e 's|<command>kfmclient openProfile filemanagement</command>|<command>pcmanfm-qt</command>|' \
+        "$rc" > "$SKEL/openbox/rc.xml"
+    echo "theme.sh: window borders set to Breeze-ob"
 else
-    # Drop only the <theme> block from labwc's rc.xml: the rest of the file
-    # carries the screen-lock keybinding and must survive.
-    rm -f "$SKEL/openbox/lxqt-rc.xml"
-    sed -i '/<theme>/,/<\/theme>/d' "$SKEL/labwc/rc.xml"
-    echo "theme.sh: no Openbox-style theme found, using built-in defaults"
-fi
-
-# Main menu icon: use something that actually exists in this build, or drop
-# the key so lxqt-panel falls back to its own default rather than to nothing.
-menuicon=""
-for i in /usr/share/pixmaps/mx-logo.png /usr/share/pixmaps/mxlogo.png \
-         /usr/share/icons/hicolor/scalable/apps/mx-logo.svg \
-         /usr/share/pixmaps/debian-logo.png; do
-    [ -f "$ROOT$i" ] && menuicon="$i" && break
-done
-if [ -z "$menuicon" ]; then
-    for i in start-here distributor-logo start-here-kde; do
-        ls -d "$ROOT"/usr/share/icons/*/*/*/"$i".* >/dev/null 2>&1 && menuicon="$i" && break
-    done
-fi
-if [ -n "$menuicon" ]; then
-    sed -i "s|^icon=MENUICON$|icon=$menuicon|" "$SKEL/lxqt/panel.conf"
-    echo "theme.sh: main menu icon set to $menuicon"
-else
-    sed -i '/^icon=MENUICON$/d' "$SKEL/lxqt/panel.conf"
-    echo "theme.sh: no main menu icon found, using the plugin default"
+    echo "theme.sh: WARNING - Breeze-ob not found, openbox keeps its defaults"
 fi
 
 # Desktop launchers (the MX installer icon) must be executable, otherwise
@@ -116,31 +114,19 @@ if [ -d "$ROOT/etc/skel/Desktop" ]; then
     echo "theme.sh: marked /etc/skel/Desktop launchers executable"
 fi
 
-# The login screen must stay the one of the KDE edition: check that the theme
-# named in sddm.conf is actually present, and say so in the build log if not.
-sddm_theme=$(sed -n 's/^Current=//p' "$ROOT/etc/sddm.conf" 2>/dev/null | tail -n1)
-if [ -n "$sddm_theme" ]; then
-    if [ -d "$ROOT/usr/share/sddm/themes/$sddm_theme" ]; then
-        echo "theme.sh: SDDM theme '$sddm_theme' present"
-    else
-        echo "theme.sh: WARNING - SDDM theme '$sddm_theme' is NOT installed;"
-        echo "theme.sh:           the login screen will fall back to the default."
-        echo "theme.sh:           Available: $(ls "$ROOT/usr/share/sddm/themes" 2>/dev/null | tr '\n' ' ')"
-    fi
-fi
+# Desktop wallpaper: the MX 25 default, which the login screen shows as well.
+wp=/usr/share/backgrounds/default25.png
+sed -i "s|^Wallpaper=.*|Wallpaper=$wp|" "$SKEL/pcmanfm-qt/lxqt/settings.conf"
 
-# Desktop wallpaper: the MX 25 default, which is also the image the SDDM
-# monochrome theme uses as its own background (see its theme.conf).
-wp=""
-for c in /usr/share/backgrounds/default25.png /usr/share/backgrounds/default.png; do
-    [ -f "$ROOT$c" ] && wp="$ROOT$c" && break
+# Say in the build log what is missing, instead of leaving it to the first boot.
+for f in "$wp" \
+         /usr/share/icons/Papirus-mxblue \
+         /usr/share/icons/breeze_cursors \
+         /usr/share/icons/mxfcelogo-rounded.png \
+         /usr/share/themes/Breeze \
+         /usr/share/sddm/themes/monochrome/Main.qml \
+         /usr/share/xsessions/lxqt.desktop; do
+    [ -e "$ROOT$f" ] || [ -L "$ROOT$f" ] || echo "theme.sh: WARNING - $f is missing"
 done
-if [ -z "$wp" ]; then
-    wp=$(ls -S "$ROOT"/usr/share/backgrounds/default*.png "$ROOT"/usr/share/backgrounds/*.png 2>/dev/null | head -n1)
-fi
-if [ -n "$wp" ]; then
-    sed -i "s|^Wallpaper=.*|Wallpaper=${wp#$ROOT}|" "$SKEL/pcmanfm-qt/lxqt/settings.conf"
-    echo "theme.sh: wallpaper set to ${wp#$ROOT}"
-fi
 
 exit

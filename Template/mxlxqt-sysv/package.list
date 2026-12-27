@@ -13,10 +13,8 @@ bluetooth
 bluez
 bluez-cups
 bluez-tools
-breeze
 breeze-cursor-theme
 breeze-gtk-theme
-breeze-icon-theme
 ca-certificates-java
 catdoc
 cdparanoia
@@ -35,7 +33,6 @@ fonts-noto-color-emoji
 fonts-vlgothic #Japanese
 fonts-wqy-microhei #Chinese
 formatusb
-frameworkintegration
 fsearch
 gcc-14-base:i386
 gdb-minimal
@@ -59,12 +56,6 @@ iptraf-ng
 java-common
 javascript-common
 job-scheduler
-kde-style-breeze
-kdeconnect
-kimageformat-plugins
-kio
-kio-extras
-kio-extras-data
 lame
 libc6:i386
 libcanberra-gstreamer
@@ -104,11 +95,9 @@ mx-select-sound
 mx-sound-theme-borealis
 mx-sound-theme-fresh-and-clean
 mx-tour
-mx-viewer
 mx-welcome
 mx25-artwork
 mythes-en-us
-nvidia-detect
 open-vm-tools
 packagekit
 packagekit-tools
@@ -116,8 +105,6 @@ pacpl
 papirus-mxblue
 pdfarranger
 peg-e
-phonon-backend-gstreamer-common
-phonon4qt6
 pinentry-qt
 plymouth
 plymouth-themes
@@ -130,43 +117,9 @@ pulseaudio-utils
 python3-gi-cairo
 python3-pycurl
 qbittorrent
-qdbus-qt6
 qimgv
-qml-module-org-kde-activities
-qml-module-org-kde-bluezqt
-qml-module-org-kde-draganddrop
-qml-module-org-kde-kcm
-qml-module-org-kde-kconfig
-qml-module-org-kde-kcoreaddons
-qml-module-org-kde-kholidays
-qml-module-org-kde-kio
-qml-module-org-kde-kirigami2
-qml-module-org-kde-kquickcontrols
-qml-module-org-kde-kquickcontrolsaddons
-qml-module-org-kde-kwindowsystem
-qml-module-org-kde-newstuff
-qml-module-org-kde-purpose
-qml-module-org-kde-qqc2desktopstyle
-qml-module-org-kde-runnermodel
-qml-module-org-kde-solid
-qml-module-qt-labs-folderlistmodel
-qml-module-qt-labs-settings
-qml-module-qtgraphicaleffects
-qml-module-qtmultimedia
-qml-module-qtqml-models2
-qml-module-qtquick-controls
-qml-module-qtquick-controls2
-qml-module-qtquick-dialogs
-qml-module-qtquick-layouts
-qml-module-qtquick-privatewidgets
-qml-module-qtquick-templates2
-qml-module-qtquick-virtualkeyboard
-qml-module-qtquick-window2
-qml-module-qtquick-xmllistmodel
-qml-module-qtquick2
 qml6-module-qtqml-xmllistmodel
 qt-heif-image-plugin
-qt6-gtk-platformtheme
 qt6-image-formats-plugins
 qtvirtualkeyboard-plugin
 rdesktop
@@ -174,10 +127,7 @@ rtl8812au-dkms
 rtl8821cu-dkms
 sddm
 sddm-modified-init
-sddm-theme-breeze
 sendemail
-signon-plugin-oauth2
-sonnet6-plugins
 sound-theme-freedesktop
 sox
 strawberry
@@ -199,10 +149,9 @@ xserver-xorg-video-tdfx
 xserver-xorg-video-trident
 
 #--------------------------------------------------------------------------
-# LXQt desktop. Only the Plasma *shell* is replaced: the KDE/Qt application
-# and theming stack stays, because LXQt is Qt as well and KDE Connect keeps
-# KDE Frameworks 6 installed anyway (hence kdeglobals is kept too).
-# No GTK application is used as a replacement.
+# LXQt desktop. No component that needs the KDE Frameworks beyond the few
+# libraries LXQt itself uses. Where LXQt or Qt have no serious program, the
+# GTK tools that MX ships in its other editions are used.
 #--------------------------------------------------------------------------
 lxqt-core
 lxqt-about
@@ -247,7 +196,7 @@ qps                   #replaces plasma-systemmonitor
 screengrab            #replaces kde-spectacle
 lximage-qt            #replaces gwenview
 qpdfview              #replaces okular: Qt5, but far lighter than okular+KIO
-skanlite              #replaces skanpage: same KSane backend, plain Qt widgets
+simple-scan           #replaces skanpage: GTK, no KDE Frameworks
                       #instead of the whole Kirigami/QML stack
 featherpad            #replaces kate
 qdirstat              #replaces filelight
@@ -267,29 +216,17 @@ xdg-desktop-portal-lxqt   #replaces xdg-desktop-portal-kde
 mx-apps               #MX tools (Qt), replaces mx-apps-kde; mx-packageinstaller
                       #takes over from plasma-discover
 
-#--- QML modules kept from the KDE list -----------------------------------
-# The SDDM theme is a QML theme: without these the login screen renders
-# broken. They are plain QML modules, they do not pull the Plasma shell.
-
 #--- glib VFS used by libfm-qt for mounts, trash and network shares -------
-# (a background service, not a GTK application; the KDE apps keep using KIO)
+# (a background service, not a GTK application)
 gvfs
 gvfs-backends
 gvfs-fuse
 
 #--------------------------------------------------------------------------
-# Kept from KDE on purpose -- Qt all the way down
+# The look of MX KDE, without KDE libraries
 #--------------------------------------------------------------------------
-# breeze, kde-style-breeze, breeze-icon-theme, breeze-cursor-theme,
-#   breeze-gtk-theme      : the look, shared with the SDDM login screen
-# frameworkintegration    : makes non-Plasma Qt apps follow kdeglobals
-# kio, kio-extras          : KIO for the KDE applications below
-# (k3b and partitionmanager were dropped for xfburn and gparted: the
-#   two GTK tools MX itself ships in its other editions)
-# NOT kept: kded6 and kde-cli-tools were dropped from the explicit list.
-#   If some dependency really needs them, apt pulls them back in by
-#   itself - which is exactly the point of not listing them
-# kdeconnect              : no equivalent anywhere; keeps KF6 installed,
-#                           which is why kdeglobals must not be purged
-# thunderbird             : replaces kmail/kontact
-# sddm + sddm-theme-breeze: login screen stays visually identical
+# breeze-cursor-theme, breeze-gtk-theme : cursor and GTK programs
+# papirus-mxblue, mx25-artwork          : icons and wallpaper
+# The login screen (the "monochrome" theme) is in Themes/mxlxqt/sddm: the
+# package that has it, desktop-defaults-mx-kde, would bring 150 KDE packages.
+# For the widgets of KDE too, add kde-style-breeze (19 KDE packages more).
