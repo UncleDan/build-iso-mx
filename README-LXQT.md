@@ -1,10 +1,16 @@
 # MX LXQt
 
 LXQt 2.1 on MX Linux, made from the KDE edition: same look, same MX tools,
-without the KDE Frameworks. Openbox on X11 (the default), labwc on Wayland.
+without the KDE Frameworks, on X11 with Openbox.
 
-**State:** alpha, an unofficial respin. The Wayland session is experimental:
-Debian 13 does not have `lxqt-wayland-session` yet.
+**State:** alpha, an unofficial respin. There is no Wayland
+session at the login: Debian 13 does not have `lxqt-wayland-session` yet, and the
+one made here with labwc stops at a black screen. To work on it, copy
+`/usr/share/doc/mxlxqt/lxqt-labwc.desktop` to `/usr/share/wayland-sessions/`.
+
+**Known problem of `MX-25.4.1_LXQt_x64_ALPHA_20261227-1920.iso`:** once installed,
+the login proposes "LXQt (Wayland)" and a black screen follows. Choose "LXQt
+Desktop" in the list of sessions.
 
 The version is the one of MX Linux plus one more number (25.4.1).
 

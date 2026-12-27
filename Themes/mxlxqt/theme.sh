@@ -28,7 +28,10 @@ copy_dir  palettes/             /usr/share/lxqt/palettes/   --create
 copy_file conky.desktop         /etc/skel/.config/autostart/ --create
 copy_file gtkrc-2.0             /etc/skel/
 copy_file lxqt-mimeapps.list    /etc/xdg/                   --create
-copy_file lxqt-labwc.desktop    /usr/share/wayland-sessions/ --create
+# Not offered at the login. SDDM lists Wayland sessions first and, on a new
+# system, starts the first one: the user got this unfinished session, a black
+# screen, instead of the X11 one.
+copy_file lxqt-labwc.desktop    /usr/share/doc/mxlxqt/ --create
 copy_file run-if-x11            /usr/local/bin/ --create
 copy_file trust-desktop-icons   /usr/local/bin/ --create
 
