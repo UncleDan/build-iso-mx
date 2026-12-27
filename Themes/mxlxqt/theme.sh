@@ -30,11 +30,12 @@ copy_file gtkrc-2.0             /etc/skel/
 copy_file lxqt-mimeapps.list    /etc/xdg/                   --create
 copy_file lxqt-labwc.desktop    /usr/share/wayland-sessions/ --create
 copy_file run-if-x11            /usr/local/bin/ --create
+copy_file trust-desktop-icons   /usr/local/bin/ --create
 
 ROOT="${PREFIX%/}"
 SKEL="$ROOT/etc/skel/.config"
 
-chmod 0755 "$ROOT/usr/local/bin/run-if-x11" "$SKEL/labwc/autostart"
+chmod 0755 "$ROOT/usr/local/bin/run-if-x11" "$ROOT/usr/local/bin/trust-desktop-icons" "$SKEL/labwc/autostart"
 mv -f "$ROOT/etc/skel/gtkrc-2.0" "$ROOT/etc/skel/.gtkrc-2.0"
 
 #---------------------------------------------------------------------------

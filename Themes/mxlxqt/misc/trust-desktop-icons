@@ -1,0 +1,11 @@
+#!/bin/sh
+# PCManFM-Qt marks the launchers on the desktop with a "!" until they are
+# trusted. Trust those that MX puts there, once, at the first login.
+done="$HOME/.config/lxqt/desktop-icons-trusted"
+[ -e "$done" ] && exit 0
+sleep 5
+dir=$(xdg-user-dir DESKTOP)
+for f in "$dir"/*.desktop; do
+    [ -f "$f" ] && [ -O "$f" ] && gio set "$f" metadata::trust true && touch "$f"
+done
+touch "$done"

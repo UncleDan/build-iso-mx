@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Trust the MX icons on the desktop
+Exec=trust-desktop-icons
+Terminal=false
+OnlyShowIn=LXQt;
