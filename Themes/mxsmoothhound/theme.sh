@@ -44,6 +44,11 @@ chown -R root:root "$ROOT/usr/share/icons/Haiku" "$ROOT/usr/share/icons/capitain
 # The keyboard is the one of the system (see mx-smoothhound-wayland), not always Italian.
 sed -i '/^XKB_DEFAULT_LAYOUT=/d' "$ROOT/etc/skel/.config/labwc/environment"
 
+# Removable drives: the icon shows up only when there is one.
+for session in labwc openbox; do
+    printf '\n%s\n' 'udiskie --smart-tray >/dev/null 2>&1 &' >> "$ROOT/etc/skel/.config/$session/autostart"
+done
+
 # The package hides the installer from the menus. This visible copy is the one that
 # live-to-installed removes from the installed system.
 mkdir -p "$ROOT/usr/share/applications/antix"
@@ -67,7 +72,8 @@ done
 for p in labwc waybar tofi foot mako swaybg swayidle wlopm wtype grim gammastep nm-applet \
          openbox-session tint2 rofi xterm dunst feh scrot volumeicon xdotool \
          pcmanfm x-www-browser brightnessctl pactl pavucontrol blueman-manager notify-send \
-         minstall-launcher mx-snapshot mx-cleanup; do
+         minstall-launcher mx-snapshot mx-cleanup \
+         sylpheed mpv imv micro udiskie wordgrinder lazygit; do
     [ -e "$ROOT/usr/bin/$p" ] || [ -L "$ROOT/usr/bin/$p" ] || echo "theme.sh: WARNING - program $p is missing"
 done
 
