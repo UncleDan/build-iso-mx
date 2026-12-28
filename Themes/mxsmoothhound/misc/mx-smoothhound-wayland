@@ -1,0 +1,10 @@
+#!/bin/sh
+# labwc takes the keyboard from these variables: use the layout chosen for the system.
+if [ -r /etc/default/keyboard ]; then
+    . /etc/default/keyboard
+    export XKB_DEFAULT_MODEL="$XKBMODEL" XKB_DEFAULT_LAYOUT="$XKBLAYOUT"
+    export XKB_DEFAULT_VARIANT="$XKBVARIANT" XKB_DEFAULT_OPTIONS="$XKBOPTIONS"
+fi
+# Virtual machines without 3D acceleration.
+export WLR_RENDERER_ALLOW_SOFTWARE=1
+exec labwc

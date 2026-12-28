@@ -1,0 +1,60 @@
+# MX Smoothhound: only what the two sessions need, on top of the packages of
+# COMMON that exclude-chroot.list lets through.
+
+# system
+linux-image-amd64
+linux-headers-amd64
+systemd-cryptsetup
+open-vm-tools
+gvfs                    # trash and removable drives in PCManFM
+
+# login
+lightdm
+lightdm-gtk-greeter
+
+# MX: the installer, plus the only two tools asked for (mx-snapshot is in COMMON)
+mx-installer
+mx-cleanup
+
+# both sessions (packages.txt of the MX Smoothhound dotfiles)
+brightnessctl
+firefox-esr
+fonts-font-awesome
+gammastep
+libnotify-bin
+mate-polkit
+network-manager-gnome
+pavucontrol
+pcmanfm
+pulseaudio-utils
+python3
+python3-xdg
+qt6ct
+
+# Wayland: labwc
+blueman
+foot
+grim
+labwc
+libglib2.0-bin
+mako-notifier
+qt6-wayland
+swaybg
+swayidle
+tofi
+waybar
+wlopm
+wtype
+xwayland
+
+# Xorg: openbox
+dunst
+feh
+openbox
+rofi
+scrot
+tint2
+volumeicon-alsa
+x11-xserver-utils
+xdotool
+xterm

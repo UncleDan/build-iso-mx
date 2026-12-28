@@ -1,0 +1,6 @@
+# The two sessions of MX Smoothhound have entries of their own (theme.sh).
+usr/share/wayland-sessions/labwc.desktop
+usr/share/xsessions/openbox.desktop
+usr/share/xsessions/openbox-gnome.desktop
+usr/share/xsessions/openbox-kde.desktop
+usr/share/xsessions/lightdm-xsession.desktop

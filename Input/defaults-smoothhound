@@ -1,0 +1,16 @@
+#----------------------------------------------------------------------
+# MX Smoothhound: a very small MX Linux with labwc (Wayland) and Openbox
+# (Xorg).  Run Tools/get-smoothhound-dotfiles.sh first.
+#----------------------------------------------------------------------
+
+DEFAULTDESKTOP="Smoothhound"
+# The version of MX Linux plus a number of ours.
+DISTRO_VERSION="${RELEASEVERSION}.1_$DEFAULTDESKTOP$ALPHABETARCVERSION"
+
+ISO_FLAV="mxsmoothhound"
+THEME="mxsmoothhound"
+ARCH="amd64"
+
+ENABLE_LOCALES="Default"
+
+X_TERM_EMULATOR="/usr/bin/xterm"

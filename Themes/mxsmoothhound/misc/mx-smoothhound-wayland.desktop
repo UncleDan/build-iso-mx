@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=MX Smoothhound (Wayland, labwc)
+Comment=MX Smoothhound with labwc
+Exec=/usr/local/bin/mx-smoothhound-wayland
+TryExec=labwc
+Type=Application
+DesktopNames=labwc;wlroots

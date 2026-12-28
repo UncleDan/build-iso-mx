@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=MX Smoothhound (Xorg, Openbox)
+Comment=MX Smoothhound with Openbox
+Exec=/usr/bin/openbox-session
+TryExec=openbox-session
+Type=Application
+DesktopNames=Openbox

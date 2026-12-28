@@ -1,0 +1,65 @@
+#!/bin/bash
+
+THEME_DIR=$(dirname $(readlink -f $0))
+source $THEME_DIR/../theme-functions.sh
+start_theme "$@"
+
+copy_file grub                       /etc/default/
+copy_dir  desktop-base/              /usr/share/desktop-base/   --create
+copy_file libuser.conf               /etc/
+copy_file modules                    /etc/
+copy_file timezone                   /etc/
+copy_file lightdm.conf               /etc/lightdm/
+copy_file lightdm-gtk-greeter.conf   /etc/lightdm/
+copy_file pc-speaker.conf            /etc/modprobe.d/
+copy_file 20-thinkpad.conf           /usr/share/X11/xorg.conf.d/ --create
+copy_file mx-smoothhound-xorg.desktop    /usr/share/xsessions/        --create
+copy_file mx-smoothhound-wayland.desktop /usr/share/wayland-sessions/ --create
+copy_file mx-smoothhound-wayland     /usr/local/bin/            --create
+copy_file CREDITS                    /usr/share/doc/mx-smoothhound/ --create
+
+[ "$DRY_RUN" ] && exit
+
+ROOT="${PREFIX%/}"
+DOTS="$THEME_DIR/dotfiles"
+DOC="$ROOT/usr/share/doc/mx-smoothhound"
+
+if [ ! -f "$DOTS/COMMIT" ]; then
+    echo "theme.sh: $DOTS is missing, run Tools/get-smoothhound-dotfiles.sh" >&2
+    exit 1
+fi
+
+chmod 0755 "$ROOT/usr/local/bin/mx-smoothhound-wayland"
+cp "$DOTS/LICENSE" "$DOC/LICENSE.dotfiles"
+cp "$DOTS/COMMIT"  "$DOC/dotfiles.commit"
+
+# Both configurations go to /etc/skel, with fonts, icons and cursor for the whole system.
+for session in LabWC-1920x1080 Openbox-1920x1080; do
+    DESTDIR="$ROOT" sh "$DOTS/$session/install.sh" --skel --no-packages || exit 1
+done
+rm -f "$ROOT"/etc/skel/.config/*/*.bak-*
+
+# The keyboard is the one of the system (see mx-smoothhound-wayland), not always Italian.
+sed -i '/^XKB_DEFAULT_LAYOUT=/d' "$ROOT/etc/skel/.config/labwc/environment"
+
+# Login screen
+mkdir -p "$ROOT/usr/share/backgrounds"
+cp "$DOTS/LabWC-1920x1080/home/.local/share/backgrounds/mx-smoothhound.png" "$ROOT/usr/share/backgrounds/"
+
+# Say in the build log what is missing, instead of leaving it to the first boot.
+for f in /usr/libexec/polkit-mate-authentication-agent-1 \
+         /usr/share/xgreeters/lightdm-gtk-greeter.desktop \
+         /usr/share/icons/Haiku/index.theme \
+         /usr/share/icons/capitaine-cursors-light/index.theme \
+         /usr/local/share/fonts/iosevka/Iosevka-Regular.ttf \
+         /etc/skel/.config/labwc/rc.xml /etc/skel/.config/openbox/rc.xml; do
+    [ -e "$ROOT$f" ] || echo "theme.sh: WARNING - $f is missing"
+done
+for p in labwc waybar tofi foot mako swaybg swayidle wlopm wtype grim gammastep nm-applet \
+         openbox-session tint2 rofi xterm dunst feh scrot volumeicon xdotool \
+         pcmanfm x-www-browser brightnessctl pactl pavucontrol blueman-manager notify-send \
+         minstall-launcher mx-snapshot mx-cleanup; do
+    [ -e "$ROOT/usr/bin/$p" ] || [ -L "$ROOT/usr/bin/$p" ] || echo "theme.sh: WARNING - program $p is missing"
+done
+
+exit

@@ -1,0 +1,5 @@
+#init-diversity-stuff
+init-diversity-tools
+elogind-init-diversity
+sysvinit-init-diversity
+systemd-init-diversity

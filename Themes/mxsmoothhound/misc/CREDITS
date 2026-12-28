@@ -1,0 +1,15 @@
+MX Smoothhound
+==============
+
+The look and the configuration of MX Smoothhound are inspired by the work of
+Riccardo Palombo (https://riccardo.im), and are derived from his dotfiles:
+https://github.com/RiccardoPP/dotfiles (MIT licence, see LICENSE.dotfiles).
+L'aspetto e la configurazione di MX Smoothhound sono ispirati al lavoro di
+Riccardo Palombo e derivano dai suoi dotfiles.
+
+MX Smoothhound configurations: https://github.com/UncleDan/dotfiles/tree/mx-smoothhound
+Base system and tools: MX Linux (https://mxlinux.org), Debian (https://www.debian.org)
+Font: Iosevka (SIL Open Font License)
+Icons: Haiku. Cursor: Capitaine Cursors.
+
+MX Smoothhound is an unofficial respin, not a release of the MX Linux project.
