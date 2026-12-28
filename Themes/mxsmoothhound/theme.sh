@@ -53,7 +53,7 @@ done
 # The package hides the installer from the menus. This visible copy is the one that
 # live-to-installed removes from the installed system.
 mkdir -p "$ROOT/usr/share/applications/antix"
-sed '/^NoDisplay=/d' "$ROOT/usr/share/applications/minstall.desktop" \
+sed -e '/^NoDisplay=/d' -e '/^Categories=/d' -e 's/^Type=.*/&\nCategories=System;/' "$ROOT/usr/share/applications/minstall.desktop" \
     > "$ROOT/usr/share/applications/antix/minstall.desktop"
 
 # Login screen
