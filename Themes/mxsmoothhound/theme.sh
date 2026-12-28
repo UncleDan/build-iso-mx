@@ -44,6 +44,12 @@ chown -R root:root "$ROOT/usr/share/icons/Haiku" "$ROOT/usr/share/icons/capitain
 # The keyboard is the one of the system (see mx-smoothhound-wayland), not always Italian.
 sed -i '/^XKB_DEFAULT_LAYOUT=/d' "$ROOT/etc/skel/.config/labwc/environment"
 
+# The package hides the installer from the menus. This visible copy is the one that
+# live-to-installed removes from the installed system.
+mkdir -p "$ROOT/usr/share/applications/antix"
+sed '/^NoDisplay=/d' "$ROOT/usr/share/applications/minstall.desktop" \
+    > "$ROOT/usr/share/applications/antix/minstall.desktop"
+
 # Login screen
 mkdir -p "$ROOT/usr/share/backgrounds"
 cp "$DOTS/LabWC-1920x1080/home/.local/share/backgrounds/mx-smoothhound.png" "$ROOT/usr/share/backgrounds/"
@@ -54,6 +60,7 @@ for f in /usr/libexec/polkit-mate-authentication-agent-1 \
          /usr/share/icons/Haiku/index.theme \
          /usr/share/icons/capitaine-cursors-light/index.theme \
          /usr/local/share/fonts/iosevka/Iosevka-Regular.ttf \
+         /usr/share/applications/antix/minstall.desktop \
          /etc/skel/.config/labwc/rc.xml /etc/skel/.config/openbox/rc.xml; do
     [ -e "$ROOT$f" ] || echo "theme.sh: WARNING - $f is missing"
 done
