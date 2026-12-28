@@ -74,7 +74,7 @@ for p in labwc waybar tofi foot mako swaybg swayidle wlopm wtype grim gammastep 
          openbox-session tint2 rofi xterm dunst feh scrot volumeicon xdotool \
          pcmanfm x-www-browser brightnessctl pactl pavucontrol blueman-manager notify-send \
          minstall-launcher mx-snapshot mx-cleanup \
-         sylpheed mpv imv micro udiskie wordgrinder lazygit; do
+         sylpheed mpv imv-x11 imv-wayland micro udiskie wordgrinder lazygit; do
     [ -e "$ROOT/usr/bin/$p" ] || [ -L "$ROOT/usr/bin/$p" ] || echo "theme.sh: WARNING - program $p is missing"
 done
 
