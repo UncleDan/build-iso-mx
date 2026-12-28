@@ -38,6 +38,8 @@ for session in LabWC-1920x1080 Openbox-1920x1080; do
     DESTDIR="$ROOT" sh "$DOTS/$session/install.sh" --skel --no-packages || exit 1
 done
 rm -f "$ROOT"/etc/skel/.config/*/*.bak-*
+# The archives carry the owner they were made with.
+chown -R root:root "$ROOT/usr/share/icons/Haiku" "$ROOT/usr/share/icons/capitaine-cursors-light"
 
 # The keyboard is the one of the system (see mx-smoothhound-wayland), not always Italian.
 sed -i '/^XKB_DEFAULT_LAYOUT=/d' "$ROOT/etc/skel/.config/labwc/environment"
