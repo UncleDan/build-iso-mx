@@ -1,0 +1,53 @@
+#!/bin/bash
+# Installa VSCodium (Code - OSS senza marchio e telemetria di Microsoft) dal
+# repository ufficiale del progetto: poi si aggiorna con apt come il resto.
+# Istruzioni di riferimento: https://vscodium.com/#install-on-debian-ubuntu
+set -euo pipefail
+
+KEY_URL=https://gitlab.com/paulcarroty/vscodium-deb-rpm-repo/raw/master/pub.gpg
+KEY_FPR=1302DE60231889FE1EBACADC54678CF75A278D9C
+KEYRING=/usr/share/keyrings/vscodium-archive-keyring.gpg
+SOURCES=/etc/apt/sources.list.d/vscodium.sources
+NEED_MB=1000
+
+die() { echo "install-vscodium: $*" >&2; exit 1; }
+
+case "${1:-}" in
+    "") ;;
+    -h|--help) echo "Uso: install-vscodium    (installa VSCodium, chiede la password di sudo)"; exit 0 ;;
+    *) die "opzione sconosciuta: $1" ;;
+esac
+
+[ "$(id -u)" -eq 0 ] || exec sudo -- "$0" "$@"
+
+case "$(dpkg --print-architecture)" in
+    amd64|arm64) ;;
+    *) die "VSCodium esiste solo per sistemi a 64 bit." ;;
+esac
+free=$(df --output=avail -m /usr | tail -n 1)
+[ "$free" -ge "$NEED_MB" ] || die "servono circa $NEED_MB MB liberi, ce ne sono $free."
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+echo "Scarico la chiave del repository..."
+wget -qO "$tmp/key.asc" "$KEY_URL" || die "chiave non scaricata: controlla la connessione."
+export GNUPGHOME="$tmp/gnupg"
+mkdir -m 700 "$GNUPGHOME"
+found=$(gpg --quiet --batch --with-colons --show-keys "$tmp/key.asc" | awk -F: '$1 == "pub" { n++ } $1 == "fpr" && !f { f = $10 } END { print n ":" f }')
+[ "$found" = "1:$KEY_FPR" ] || die "la chiave scaricata non e' quella attesa, mi fermo."
+gpg --batch --yes --dearmor -o "$tmp/key.gpg" "$tmp/key.asc"
+
+install -D -m 644 "$tmp/key.gpg" "$KEYRING"
+cat > "$SOURCES" <<END
+Types: deb
+URIs: https://download.vscodium.com/debs
+Suites: vscodium
+Components: main
+Architectures: amd64 arm64
+Signed-By: $KEYRING
+END
+chmod 644 "$SOURCES"
+
+apt-get update
+apt-get install -y codium
+echo "Fatto: VSCodium e' nel menu Applicazioni, oppure si avvia con: codium"

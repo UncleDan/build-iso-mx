@@ -16,6 +16,7 @@ copy_file 20-thinkpad.conf           /usr/share/X11/xorg.conf.d/ --create
 copy_file mx-smoothhound-xorg.desktop    /usr/share/xsessions/        --create
 copy_file mx-smoothhound-wayland.desktop /usr/share/wayland-sessions/ --create
 copy_file mx-smoothhound-wayland     /usr/local/bin/            --create
+copy_file install-vscodium           /usr/local/bin/            --create
 copy_file CREDITS                    /usr/share/doc/mx-smoothhound/ --create
 
 [ "$DRY_RUN" ] && exit
@@ -29,7 +30,7 @@ if [ ! -f "$DOTS/COMMIT" ]; then
     exit 1
 fi
 
-chmod 0755 "$ROOT/usr/local/bin/mx-smoothhound-wayland"
+chmod 0755 "$ROOT/usr/local/bin/mx-smoothhound-wayland" "$ROOT/usr/local/bin/install-vscodium"
 cp "$DOTS/LICENSE" "$DOC/LICENSE.dotfiles"
 cp "$DOTS/COMMIT"  "$DOC/dotfiles.commit"
 

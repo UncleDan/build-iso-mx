@@ -12,6 +12,8 @@ default, because it does not need 3D acceleration.
   Bluetooth, plus the suggested and optional apps of
   [MX-Smoothhound-app.md](https://github.com/UncleDan/dotfiles/blob/mx-smoothhound/MX-Smoothhound-app.md):
   Sylpheed, mpv, imv, micro, udiskie, TLP, WordGrinder and lazygit.
+- **VSCodium** (Code - OSS) is not included because of its size: `install-vscodium` adds
+  the repository of the project and installs it.
 - **MX tools:** only the installer, MX Snapshot and MX Cleanup, with the packages they
   need. There is no update notifier: `sudo apt update && sudo apt full-upgrade`.
 - **Left out:** printing, office suites, file sharing.
